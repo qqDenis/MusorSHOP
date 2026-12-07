@@ -25,7 +25,7 @@
             </button>
             <button class="btn-cart">🛒 Кошик (<span class="cart-counter">0</span>)</button>
         </div>
-  </header>
+    </header>
 
     <main class="page-layout">
         <aside class="sidebar">
@@ -39,23 +39,48 @@
             <input type="range" min="1" max="700" class="price-slider">
             <div class="favorites-zone" id="favoritesZone">
                 <h3>Улюблені товари</h3>
-                    <p>Перетягніть сюди товари, щоб додати їх у список улюблених.</p>
-                </div>
+                <p>Перетягніть сюди товари, щоб додати їх у список улюблених.</p>
+            </div>
         </aside>
 
         <section class="products-content">
             <h2>Популярні товари</h2>
 
-            <div class="search-bar">
-                <input type="text" id="searchInput" placeholder="Пошук товарів...">
-                <span id="searchResultCount">🔍</span>
-            </div>
+            <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+                <input
+                    type="search"
+                    id="searchInput"
+                    class="toolbar-control"
+                    placeholder="Пошук за назвою товару..."
+                    maxlength="50"
+                    autocomplete="off"
+                >
+
+                <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+                    <option value="all">Усі категорії</option>
+                </select>
+
+                <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                    <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                    <option value="title_asc">Назва: А → Я</option>
+                    <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+                </select>
+
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+            </section>
+
+            <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
             <div class="loader-container" id="loader">
                 <div class="spinner"></div>
                 <p>Завантаження...</p>
             </div>
             <div class="products-grid"></div>
+
+            <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
         </section>
     </main>
 
@@ -68,6 +93,7 @@
             </ul>
         </div>
     </footer>
+
     <div class="modal-overlay hidden" id="cartOverlay">
         <div class="modal-window">
             <div class="modal-header">
@@ -79,8 +105,6 @@
             </div>
             <div class="modal-footer">
                 <h3>Разом: $<span id="cartTotalSum">0</span></h3>
-
-
 
                 <form id="checkoutOrderForm" class="order-form" novalidate>
                     <div class="form-row">
@@ -111,6 +135,7 @@
             </div>
         </div>
     </div>
+
     <script type="module" src="./assets/js/main.js"></script>
 </body>
 </html>
