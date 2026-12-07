@@ -256,7 +256,7 @@ function renderPagination(currentPage, totalPages) {
 
     paginationContainer.innerHTML = `
         <button class="page-btn" data-page="${currentPage - 1}"
-            ${currentPage === 1 ? "disabled" : ""} aria-label="Попередня сторінка"></button>
+            ${currentPage === 1 ? "disabled" : ""} aria-label="Попередня сторінка">←</button>
 
         ${pageNumbers.map(number => `
             <button class="page-btn ${number === currentPage ? "is-active" : ""}"
@@ -265,7 +265,7 @@ function renderPagination(currentPage, totalPages) {
         `).join("")}
 
         <button class="page-btn" data-page="${currentPage + 1}"
-            ${currentPage === totalPages ? "disabled" : ""} aria-label="Наступна сторінка"></button>
+            ${currentPage === totalPages ? "disabled" : ""} aria-label="Наступна сторінка">→</button>
     `;
 }
 
@@ -444,43 +444,50 @@ async function initShop() {
 
 initShop();
 
+function toCartItemSnapshot(product) {
+    const { description, rating, ...cleanFields } = product;
+    return {
+        ...cleanFields,
+        quantity: 1
+    };
+}
+
+function updateCartQuantityImmutable(currentCart, productId, delta) {
+    return currentCart
+        .map((item) => {
+            if (item.id !== productId) {
+                return item;
+            }
+            return {
+                ...item,
+                quantity: item.quantity + delta
+            };
+        })
+        .filter((item) => item.quantity > 0);
+}
+
 function addToCart(productId) {
     const product = globalStoreProducts.find(p => p.id === productId);
     if (!product) return;
 
-    const itemInCart = cart.find(item => item.id === productId);
-
-    if (itemInCart) {
-        itemInCart.quantity = itemInCart.quantity + 1;
-    } else {
-        cart.push({
-            id: product.id,
-            title: product.title,
-            price: product.price,
-            image: product.image,
-            quantity: 1
-        });
-    }
+    const exists = cart.some(item => item.id === productId);
+    cart = exists
+        ? updateCartQuantityImmutable(cart, productId, 1)
+        : [...cart, toCartItemSnapshot(product)];
 
     saveCartToStorage();
     updateCartSummary();
 }
 
 function decreaseFromCart(productId) {
-    const index = cart.findIndex(item => item.id === productId);
-    if (index === -1) return;
-
-    cart[index].quantity = cart[index].quantity - 1;
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
+    cart = updateCartQuantityImmutable(cart, productId, -1);
 
     saveCartToStorage();
     updateCartSummary();
 }
 
 function clearCart() {
-    cart.length = 0;
+    cart = [];
     localStorage.removeItem(CART_STORAGE_KEY);
     updateCartSummary();
 }
@@ -685,72 +692,58 @@ function validateCheckoutForm(name, phone, email) {
 }
 
 const orderForm = document.getElementById("checkoutOrderForm");
-
-function completeCheckoutProcess(name, phone, email, promo) {
-    if (cart.length === 0) {
-        alert("Ваш кошик порожній! Спочатку додайте товари до кошика.");
-        return;
-    }
-
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-    let discountPercent = 0;
-    if (promo === "SALE10") {
-        discountPercent = 10;
-    } else if (promo) {
-        alert("Невірний промокод, знижку не застосовано.");
-    }
-
-    const discountAmount = Math.round(subtotal * discountPercent) / 100;
-    const finalAmount = Math.max(0, subtotal - discountAmount);
-
-    const orderData = {
-        customer: { name, phone, email },
-        items: cart.map(item => ({
-            id: item.id,
-            title: item.title,
-            quantity: item.quantity,
-            price: item.price,
-            cost: Number((item.price * item.quantity).toFixed(2))
-        })),
-        promoCode: promo || null,
-        discountAmount: Number(discountAmount.toFixed(2)),
-        totalToPay: Number(finalAmount.toFixed(2)),
-        createdAt: new Date().toISOString()
-    };
-
-    console.log("Замовлення сформовано (JSON Payload):", orderData);
-    alert(`Дякуємо, ${name}! Замовлення на суму $${finalAmount.toFixed(2)} успішно прийнято.`);
-
-    clearCart();
-    orderForm.reset();
-    sessionStorage.removeItem(DRAFT_ORDER_KEY);
-
-    closeCartModal();
-}
+const orderService = new OrderProcessingService();
+const dtoPreviewOutput = document.getElementById("dtoPreviewOutput");
 
 if (orderForm) {
     orderForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
-        const formData = new FormData(orderForm);
+        const formData = Object.fromEntries(new FormData(orderForm).entries());
 
-        const rawName = formData.get("clientName") || "";
-        const rawPhone = formData.get("clientPhone") || "";
-        const rawEmail = formData.get("clientEmail") || "";
-        const rawPromo = formData.get("orderPromo") || "";
+        const cleanName = (formData.clientName || "").trim().replace(/\s+/g, " ");
+        const cleanPhone = (formData.clientPhone || "").replaceAll(/[\s()\-]/g, "");
+        const cleanEmail = (formData.clientEmail || "").trim().toLowerCase();
 
-        const cleanName = rawName.trim().replace(/\s+/g, " ");
-        const cleanPhone = rawPhone.replaceAll(/[\s()\-]/g, "");
-        const cleanEmail = rawEmail.trim().toLowerCase();
-        const cleanPromo = rawPromo.trim().toUpperCase();
-
-        const isFormValid = validateCheckoutForm(cleanName, cleanPhone, cleanEmail);
-        if (!isFormValid) {
+        if (!validateCheckoutForm(cleanName, cleanPhone, cleanEmail)) {
             return;
         }
 
-        completeCheckoutProcess(cleanName, cleanPhone, cleanEmail, cleanPromo);
+        try {
+            const orderDTO = orderService.buildOrderDTO(formData, cart);
+            const requestConfig = orderService.prepareRequestPayload(orderDTO);
+            const formattedJson = JSON.stringify(orderDTO, null, 2);
+
+            console.log("ЛР №18 — Заморожений DTO:", orderDTO);
+            console.log("ЛР №18 — Payload для fetch():", requestConfig);
+
+            if (dtoPreviewOutput) {
+                dtoPreviewOutput.textContent = formattedJson;
+            }
+
+            const mockServerResponse = {
+                success: true,
+                status: 201,
+                data: {
+                    order_id: `ORD-${Date.now()}`,
+                    created_at: new Date().toISOString()
+                }
+            };
+
+            const result = orderService.parseServerResponse(mockServerResponse);
+
+            if (result.success) {
+                alert(result.confirmationMessage);
+                clearCart();
+                sessionStorage.removeItem(DRAFT_ORDER_KEY);
+                orderForm.reset();
+            } else {
+                alert(result.error);
+            }
+        } catch (error) {
+            console.error("Помилка підготовки замовлення:", error.message);
+            alert(error.message);
+        }
     });
 }
 
