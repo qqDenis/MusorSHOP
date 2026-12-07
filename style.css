@@ -536,7 +536,9 @@ body {
   margin-bottom: 4px;
 }
 
-.form-row input {
+.form-row input,
+.form-row select,
+.form-row textarea {
   width: 100%;
   padding: 10px;
   background-color: var(--input-bg);
@@ -616,7 +618,7 @@ body {
 .toolbar-control {
   padding: 10px 12px;
   min-width: 200px;
-  background-color: var(--bg-card);
+  background-color: var(--card-bg);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -629,7 +631,7 @@ body {
 
 .btn-secondary {
   padding: 10px 14px;
-  background-color: var(--bg-card);
+  background-color: var(--card-bg);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -657,7 +659,7 @@ body {
 .page-btn {
   min-width: 40px;
   padding: 8px 12px;
-  background-color: var(--bg-card);
+  background-color: var(--card-bg);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -679,4 +681,23 @@ body {
 .page-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.dto-preview-box {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.dto-preview-code {
+  margin: 10px 0 0;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
 }

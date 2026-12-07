@@ -130,12 +130,42 @@
                         <input type="text" id="orderPromo" name="orderPromo" placeholder="Введіть SALE10 для знижки 10%">
                     </div>
 
+                    <div class="form-row">
+                        <label for="deliveryCity">Місто доставки</label>
+                        <input type="text" id="deliveryCity" name="delivery_city" placeholder="Кіровоград" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="deliveryBranch">Номер відділення</label>
+                        <input type="number" id="deliveryBranch" name="delivery_branch" min="1" placeholder="12">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="paymentType">Спосіб оплати</label>
+                        <select id="paymentType" name="payment_type" class="toolbar-control">
+                            <option value="card_online">Карткою онлайн</option>
+                            <option value="cash_on_delivery">Оплата при отриманні</option>
+                            <option value="apple_pay">Apple Pay</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="orderComment">Коментар до замовлення</label>
+                        <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
+                    </div>
+
                     <button type="submit" id="btnPlaceOrder" class="btn-submit-order">Підтвердити замовлення</button>
                 </form>
+
+                <details class="dto-preview-box">
+                    <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+                    <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
+                </details>
             </div>
         </div>
     </div>
 
-    <script type="module" src="./assets/js/main.js"></script>
+    <script src="./assets/js/orderService.js"></script>
+    <script src="./assets/js/main.js"></script>
 </body>
 </html>
