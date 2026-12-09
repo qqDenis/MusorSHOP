@@ -701,3 +701,92 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+.promo-section {
+  max-width: 1400px;
+  margin: 24px auto 0;
+  padding: 0 5%;
+}
+
+.section-header h2 {
+  margin-bottom: 12px;
+  font-size: 1.5rem;
+}
+
+.promo-swiper {
+  padding: 12px 4px 40px;
+  --swiper-theme-color: var(--accent-color);
+  --swiper-navigation-size: 24px;
+}
+
+.promo-card {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 185px;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.promo-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.promo-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.promo-badge {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  background-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.btn-promo-buy {
+  align-self: flex-start;
+  padding: 8px 14px;
+  background-color: var(--btn-bg);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-promo-buy:hover {
+  background-color: var(--accent-color);
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.btn-cart,
+.btn-theme,
+.btn-secondary,
+.btn-submit-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}

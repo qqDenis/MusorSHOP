@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MusorSHOP — Інтернет-магазин техніки</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" crossorigin="anonymous">
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,15 +25,57 @@
         </nav>
         <div class="user-actions">
             <button id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
-                <span class="theme-icon">🌙</span>
+                <i data-lucide="moon" class="ui-icon"></i>
                 <span class="theme-text">Темна тема</span>
             </button>
-            <button class="btn-cart">🛒 Кошик (<span class="cart-counter">0</span>)</button>
+            <button class="btn-cart">
+                <i data-lucide="shopping-cart" class="ui-icon"></i>
+                <span>Кошик (<span class="cart-counter">0</span>)</span>
+            </button>
         </div>
     </header>
 
+    <section class="promo-section" data-aos="fade-down">
+        <div class="section-header">
+            <h2>Хіти продажів та акції</h2>
+        </div>
+
+        <div class="swiper promo-swiper" id="promoSwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">-15%</span>
+                    <h3>Рюкзаки для ноутбуків</h3>
+                    <p>Міцний захист для техніки до 15 дюймів та зручні кишені.</p>
+                    <button type="button" class="btn-promo-buy" data-product-id="1">Додати в кошик</button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">ХІТ</span>
+                    <h3>Чоловічі куртки та одяг</h3>
+                    <p>Стильні моделі на кожен день за вигідною ціною.</p>
+                    <button type="button" class="btn-promo-buy" data-product-id="3">Додати в кошик</button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">NEW</span>
+                    <h3>Ексклюзивні прикраси</h3>
+                    <p>Витончені браслети та каблучки з преміальних матеріалів.</p>
+                    <button type="button" class="btn-promo-buy" data-product-id="5">Додати в кошик</button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">0%</span>
+                    <h3>Швидкі SSD-накопичувачі</h3>
+                    <p>Оформлюйте замовлення онлайн за кілька кліків у "MusorSHOP".</p>
+                    <button type="button" class="btn-promo-buy" data-product-id="10">Додати в кошик</button>
+                </div>
+            </div>
+
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-prev" aria-label="Попередній слайд"></div>
+            <div class="swiper-button-next" aria-label="Наступний слайд"></div>
+        </div>
+    </section>
+
     <main class="page-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" data-aos="fade-right">
             <h3>Категорії</h3>
             <ul class="filter-list">
                 <li><label><input type="checkbox"> Чоловічий одяг.</label></li>
@@ -38,7 +85,7 @@
             <h3 class="price-filter">Ціна</h3>
             <input type="range" min="1" max="700" class="price-slider">
             <div class="favorites-zone" id="favoritesZone">
-                <h3>Улюблені товари</h3>
+                <h3><i data-lucide="heart" class="ui-icon"></i> Улюблені товари</h3>
                 <p>Перетягніть сюди товари, щоб додати їх у список улюблених.</p>
             </div>
         </aside>
@@ -68,8 +115,12 @@
                     <option value="rating_desc">Рейтинг: найкращі спочатку</option>
                 </select>
 
-                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
-                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                    <i data-lucide="trash-2" class="ui-icon"></i> Скинути
+                </button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">
+                    <i data-lucide="share-2" class="ui-icon"></i> Поділитися
+                </button>
             </section>
 
             <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
@@ -98,7 +149,9 @@
         <div class="modal-window">
             <div class="modal-header">
                 <h2>Ваш кошик</h2>
-                <button class="close-btn" id="closeCartBtn">&times;</button>
+                <button class="close-btn" id="closeCartBtn" aria-label="Закрити">
+                    <i data-lucide="x" class="ui-icon"></i>
+                </button>
             </div>
             <div class="cart-items" id="cartItemsContainer">
                 <p>Кошик порожній</p>
@@ -154,18 +207,29 @@
                         <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
                     </div>
 
-                    <button type="submit" id="btnPlaceOrder" class="btn-submit-order">Підтвердити замовлення</button>
+                    <button type="submit" id="btnPlaceOrder" class="btn-submit-order">
+                        <i data-lucide="check-circle" class="ui-icon"></i> Підтвердити замовлення
+                    </button>
                 </form>
 
                 <details class="dto-preview-box">
                     <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+                    <button type="button" id="copyDtoBtn" class="btn btn-secondary" style="margin-top: 8px;">
+                        <i data-lucide="copy" class="ui-icon"></i> Копіювати JSON DTO
+                    </button>
                     <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
                 </details>
             </div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+
     <script src="./assets/js/orderService.js"></script>
+    <script src="./assets/js/uiPlugins.js"></script>
     <script src="./assets/js/main.js"></script>
 </body>
 </html>
